@@ -132,9 +132,8 @@ Prices were checked on 15 Nov 2026. "Unverified" means the price came from a sea
 | [`scripts/v03.py`](scripts/v03.py) | Builds everything: `v03.build(doc)`, `v03.checks(doc, p)`, `v03.export_v03(doc, "export")`. It uses `v02.py` for the ring clips and `wall.py` for helpers |
 | [`export/guide/`](export/guide/) | **Assembly guide** `HexNode_v03_assembly_guide.pdf` (and .html), 19 pages. Pictures: `scripts/render_guide_v03.py` (run in FreeCAD); layout + PDF: `scripts/make_guide_v03.py` |
 | [`export/print/`](export/print/) | `Bracket_v03_pocket.stl`, `Carrier_v03_A_base.stl`, `Carrier_v03_B_deck.stl`, in print orientation |
-| `export/print/*_P1S.gcode.3mf` | Sliced for a Bambu P1S, PETG, 0.2 mm, textured PEI: `HexNode_v03_node_pocket_P1S` (pocket bracket + both carrier parts on one plate, 3 walls, 30 % gyroid, 54 min, 21.4 g) |
-| `export/print/Carrier_v03_A_base_PLA_P1S.gcode.3mf` | Carrier base alone in PLA: 3 walls, 30 % gyroid, 24 min, 8.7 g |
-| `export/print/HexNode_v03_2sets_PETG_P1S.gcode.3mf` | Two full node sets (2 x pocket bracket + base + deck) on one plate, PETG, 3 walls, 30 % gyroid, 1 h 47 min, 42.6 g |
+| `export/print/HexNode_v03_2sets_PETG_P1S.gcode.3mf` | Bambu Studio project for a P1S, Generic PETG, 0.2 mm, 3 walls, 30 % gyroid, textured PEI, **4 plates**: plate 1 two full node sets (2 × bracket + base + deck); plate 2 two decks; plate 3 two bases; plate 4 four brackets. Not sliced: slice each plate in Bambu Studio before printing |
+| [`export/print/archive/`](export/print/archive/) | Older print files: the one-node plate `HexNode_v03_node_pocket_P1S` (54 min, 21.4 g), the PLA carrier-base plate, and copies of the STLs from 25 Nov 2026 |
 | `export/laser/*.lbrn2` | LightBurn projects made by `scripts/lightburn.py`: 4 +5V and 4 GND strips on one 1.8 mm sheet, and 2 rail gauges. Power and speed are placeholders |
 | [`export/step/`](export/step/) | The same parts as STEP |
 | [`export/laser/`](export/laser/) | `Plus_strip_1.8mm_x570.dxf`, `Gnd_strip_1.8mm_x570.dxf`, `Rail_gauge_any_sheet.dxf` |
