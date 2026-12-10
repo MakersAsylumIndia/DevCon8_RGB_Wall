@@ -4,7 +4,7 @@
 
 An interactive LED wall from Maker's Asylum, developed from the [DevCon8 2026 RGB Interactive Wall](https://github.com/MakersAsylumIndia/DevCon8_RGB_Wall). Each node is one ESP32, one 16-LED WS2812B ring and one touch input. Touching a node should send light ripples across the wall. The nodes talk to each other over ESP-NOW, so the wall only has to carry power.
 
-**This is version 02, a set of test parts.** Nothing in v02 has been printed yet. Print the bayonet coupons first, then one node, before committing to a design. v01 is archived in [`../v01/`](../v01/).
+**This is version 02, a set of test parts.** Nothing in v02 has been printed yet. Print the bayonet coupons first, then one node, before committing to a design. v01 is archived in [`../v01/`](../HexNode_RGB_Wall_v01/).
 
 - **The wall.** Rail strips go in horizontal rows on any non-conductive wall. Each strip has two rails. Bare copper wire on the top rail carries GND, and on the bottom rail +5V. The strips can be printed or laser-cut from acrylic layers.
 - **The node.** A node back hooks over the top rail, latches under the bottom rail, and presses two copper-tape contacts onto the wires. A carrier holding the ESP32 and LED ring **twists into the node back** like a bayonet: push in, turn 45° until it clicks. The electronics come off with a twist, without unhooking the node from the wall.
@@ -206,7 +206,7 @@ v02.export_v02(doc, "export")
 
 ## Version history
 
-- **v01** (17 Nov 2026), archived in [`../v01/`](../v01/): French cleat rail strips, a node back with copper-tape or pogo pin contacts, and the original holder extended with posts and snap arms. Test prints showed that the holder's snap arms broke and that its posts blocked the JST plugs.
+- **v01** (17 Nov 2026), archived in [`../v01/`](../HexNode_RGB_Wall_v01/): French cleat rail strips, a node back with copper-tape or pogo pin contacts, and the original holder extended with posts and snap arms. Test prints showed that the holder's snap arms broke and that its posts blocked the JST plugs.
 - **v02** (17 Nov 2026), test parts, not yet printed:
   - Wire catches on the rail.
   - A bayonet twist-lock between the node back and a new carrier.

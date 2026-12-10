@@ -1,7 +1,9 @@
 """Lay out the v03 laser DXFs (R12 polylines, mm) as LightBurn projects (.lbrn2).
 
-Run with the system python:  python3 scripts/lightburn.py
-Writes export/laser/HexNode_v03_strips_1.8mm.lbrn2 and export/laser/HexNode_v03_rail_gauge.lbrn2.
+Current:  python3 scripts/lightburn.py --nested  -> export/laser/HexNode_v03_rails_nested_10+9_1.8mm.lbrn2
+(from v03.export_rails_nested). The rail gauge project HexNode_v03_rail_gauge.lbrn2 is kept as made.
+The default run, --proto and --rows read DXFs that are now archived in
+CAD/archive/HexNode_RGB_Wall_v03_early/laser/ (copy them back to export/laser/ to rebuild those).
 Power and speed are placeholders: no laser is set up in LightBurn on this machine yet.
 """
 import os

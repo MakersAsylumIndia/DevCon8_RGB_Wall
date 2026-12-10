@@ -94,11 +94,21 @@ for n, c in COL.items():
 
 ITEMS = {
     'Bracket': ['BracketPocket'], 'Copper': ['G_CopperTape'], 'Solder': ['G_Solder'],
-    'PwrRB': ['Cable', 'Cable001'], 'Touch': ['Cable002'], 'LedW': ['Cable003', 'Cable004', 'Cable005'],
-    'PainterBr': ['G_PainterBr'], 'Base': ['CarrierBase'], 'JST': ['G_JstPwr'], 'JstLed': ['G_JstLed'], 'Ring': ['Ref_LEDRing'],
+    'PwrRB': ['Wire_PWR_1_red', 'Wire_PWR_2_black'], 'Touch': ['Wire_PWR_3_yellow'],
+    'LedRed': ['Wire_LED_1_red'], 'LedW': ['Wire_LED_2_black', 'Wire_LED_3_yellow'],
+    'PainterBr': ['G_PainterBr'], 'Base': ['CarrierBase'], 'JST': ['G_JstPwr'], 'JstLed': ['G_JstLed', 'LedRedStub', 'LedRedStubCu'], 'Ring': ['Ref_LEDRing'],
     'PainterCar': ['G_PainterCar'], 'Deck': ['CarrierDeck'], 'Filament': ['G_Filament'], 'FilTrim': ['G_FilTrim'], 'ESP': ['Ref_ESP32'],
     'Foam': ['TouchFoam'], 'Washer': ['TouchWasher'], 'Magnets': ['G_Magnets2'],
 }
+def _by_label(lb):
+    """Cables are found by label (Wire_<route>), so the guide does not depend on the order they were built in."""
+    hits = [o for o in doc.Objects if o.TypeId == 'Part::FeaturePython' and o.Label.startswith(lb)]
+    assert len(hits) == 1, (lb, [o.Label for o in hits])
+    return hits[0].Name
+
+
+for key, names in ITEMS.items():
+    ITEMS[key] = [_by_label(n) if n.startswith('Wire_') else n for n in names]
 for o in doc.Objects:
     if 'Visibility' in dict(getattr(o, 'ExpressionEngine', [])):
         o.setExpression('Visibility', None)
@@ -162,7 +172,7 @@ def camera(view):
 # ---------------------------------------------------------------- steps
 # (title, already fitted (faded), new in this step (solid), view, text, parts, keep old parts solid)
 TAB = ['Bracket', 'Copper']
-WIRED = TAB + ['Solder', 'PwrRB', 'JST']
+WIRED = TAB + ['Solder', 'PwrRB', 'LedRed', 'JST']
 STACK = WIRED + ['PainterBr', 'Base']
 RINGED = STACK + ['Ring', 'LedW', 'JstLed', 'PainterCar']
 DECKED = RINGED + ['Deck', 'FilTrim']
@@ -170,21 +180,24 @@ STEPS = [
     ('Copper tape on the spring tabs', ['Bracket'], ['Copper'], 'under34',
      'Cut two strips of <b>10 mm wide copper tape, each 30 mm long</b>. Peel off half the backing and stick that half on a '
      'spring tab, on the <b>magnet side</b> of the bracket. Push the rest of the strip through to the other side and stick it '
-     'down firmly all round. On the other side, the tab has a groove for the power wire: <b>press the tape into the groove</b>. '
+     'down firmly all round. On the other side, the tab has a groove for the power wires: <b>press the tape into the groove</b>. '
      'Do the same on the second tab, so both <b>+5V</b> and <b>GND</b> are taped.',
      ['bracket', '2 × copper tape 10 × 30 mm'], True),
-    ('Power wires', TAB, ['PwrRB', 'JST'], 'top34',
+    ('Power wires', TAB, ['PwrRB', 'LedRed', 'JST'], 'top34',
      'Take <b>JST cable no. 1</b>. Cut two of its wires to <b>60 mm</b>: red and brown (on a red / brown / black cable) '
      'or red and black (on a red / black / yellow cable). <b>Don\'t cut the third wire</b> (black or yellow): it becomes the touch wire later. '
-     'Strip about <b>10 mm</b> off the cut ends and solder them to the copper tape in the tab grooves: '
-     '<b>red to the + tab</b>, the other wire to the − tab.',
-     ['JST cable no. 1', 'wire stripper', 'soldering iron'], True),
+     'The LED ring now runs on <b>+5V</b>, so its red wire comes here too: take the <b>red wire of the LED ring\'s cable</b> '
+     '(JST no. 2) and <b>cut it off at the JST plug</b>, leaving only <b>1–2 mm</b> on the plug and the full length on the ring. It needs to reach about '
+     '<b>65 mm</b> from the ring. Strip about <b>10 mm</b> off each end and solder them to the '
+     'copper tape in the tab grooves: <b>both red wires to the + tab</b>, side by side in its wide groove, and the other '
+     'wire of cable no. 1 to the − tab.',
+     ['JST cable no. 1', 'red wire of the LED ring cable (no. 2)', 'wire stripper', 'soldering iron'], True),
     ('Solder the contact pads', WIRED, ['Solder'], 'under34',
      'Turn the bracket over. Each spring tab has a raised pad at its end: this is what touches the power rail on the wall. '
      'Run a <b>thin layer of solder</b> over the copper tape on each pad.',
      ['solder'], True),
     ('Anchor the wires', WIRED + ['Solder'], ['PainterBr'], 'top34',
-     'Lay each wire in its groove on the bracket and hold it down with a <b>long strip of painter\'s tape</b>: from the '
+     'Lay the wires in their grooves on the bracket (both red wires in the + groove) and hold them down with a <b>long strip of painter\'s tape</b>: from the '
      'spring tab (over the copper tape) <b>all the way to the edge</b> of the bracket.',
      ['painter\'s tape'], False),
     ('Carrier base onto the bracket', WIRED + ['PainterBr'], ['Base'], 'top34',
@@ -195,8 +208,9 @@ STEPS = [
      '<b>[−] mark</b> (the one labelled PWR). The <b>red wire goes nearest the edge</b> of the carrier base.',
      ['JST connector no. 1'], False),
     ('LED ring connector into its socket', STACK, ['LedW', 'JstLed'], 'top',
-     'The LED ring already has a 3-pin JST cable soldered to it. Slide this <b>JST connector no. 2</b> into the other socket, '
-     'on the side with the <b>[+] mark</b> (labelled LED). Again, the <b>red wire goes nearest the edge</b>.',
+     'Slide the LED ring\'s <b>JST connector no. 2</b> into the other socket, on the side with the <b>[+] mark</b> '
+     '(labelled LED). It now has only the <b>black and yellow</b> wires, plus a <b>1–2 mm red stub</b> where the red wire was cut off; the rest went to '
+     'the + tab in step 2. Put the <b>red stub nearest the edge</b>.',
      ['JST connector no. 2 (on the LED ring)'], False),
     ('Fit the LED ring', STACK + ['LedW', 'JstLed'], ['Ring'], 'top',
      'Fit the LED ring into the carrier base. Turn it so its <b>wires are at about 10 to 11 o\'clock</b>, near the LED socket '
@@ -265,7 +279,8 @@ TOOLS = [('Soldering iron and solder', 'for the power wires and the contact pads
 TROUBLE = [
     ('Nothing lights up on the wall', 'The contact pads don\'t touch the rails, or a power wire is loose',
      'Steps 2–3: check the solders and add a little more solder on the pads'),
-    ('LEDs dark but the ESP32 is on', 'LED connector (no. 2) the wrong way round', 'Step 7: red wire nearest the edge'),
+    ('LEDs dark but the ESP32 is on', 'LED ring red wire loose on the + tab, or LED connector (no. 2) the wrong way round',
+     'Step 2: both red wires soldered to the + tab; step 7: red stub nearest the edge'),
     ('ESP32 doesn\'t power up', 'Power connector (no. 1) in the wrong socket or the wrong way round',
      'Step 6: [−] / PWR socket, red wire nearest the edge'),
     ('Touch does nothing', 'Washer covered by tape, or the wire is loose on the washer', 'Step 14: bare washer, wire twisted on firmly'),

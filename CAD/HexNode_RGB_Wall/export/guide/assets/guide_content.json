@@ -2,7 +2,7 @@
  "steps": [
   {
    "title": "Copper tape on the spring tabs",
-   "text": "Cut two strips of <b>10 mm wide copper tape, each 30 mm long</b>. Peel off half the backing and stick that half on a spring tab, on the <b>magnet side</b> of the bracket. Push the rest of the strip through to the other side and stick it down firmly all round. On the other side, the tab has a groove for the power wire: <b>press the tape into the groove</b>. Do the same on the second tab, so both <b>+5V</b> and <b>GND</b> are taped.",
+   "text": "Cut two strips of <b>10 mm wide copper tape, each 30 mm long</b>. Peel off half the backing and stick that half on a spring tab, on the <b>magnet side</b> of the bracket. Push the rest of the strip through to the other side and stick it down firmly all round. On the other side, the tab has a groove for the power wires: <b>press the tape into the groove</b>. Do the same on the second tab, so both <b>+5V</b> and <b>GND</b> are taped.",
    "parts": [
     "bracket",
     "2 × copper tape 10 × 30 mm"
@@ -11,9 +11,10 @@
   },
   {
    "title": "Power wires",
-   "text": "Take <b>JST cable no. 1</b>. Cut two of its wires to <b>60 mm</b>: red and brown (on a red / brown / black cable) or red and black (on a red / black / yellow cable). <b>Don't cut the third wire</b> (black or yellow): it becomes the touch wire later. Strip about <b>10 mm</b> off the cut ends and solder them to the copper tape in the tab grooves: <b>red to the + tab</b>, the other wire to the − tab.",
+   "text": "Take <b>JST cable no. 1</b>. Cut two of its wires to <b>60 mm</b>: red and brown (on a red / brown / black cable) or red and black (on a red / black / yellow cable). <b>Don't cut the third wire</b> (black or yellow): it becomes the touch wire later. The LED ring now runs on <b>+5V</b>, so its red wire comes here too: take the <b>red wire of the LED ring's cable</b> (JST no. 2) and <b>cut it off at the JST plug</b>, leaving only <b>1–2 mm</b> on the plug and the full length on the ring. It needs to reach about <b>65 mm</b> from the ring. Strip about <b>10 mm</b> off each end and solder them to the copper tape in the tab grooves: <b>both red wires to the + tab</b>, side by side in its wide groove, and the other wire of cable no. 1 to the − tab.",
    "parts": [
     "JST cable no. 1",
+    "red wire of the LED ring cable (no. 2)",
     "wire stripper",
     "soldering iron"
    ],
@@ -29,7 +30,7 @@
   },
   {
    "title": "Anchor the wires",
-   "text": "Lay each wire in its groove on the bracket and hold it down with a <b>long strip of painter's tape</b>: from the spring tab (over the copper tape) <b>all the way to the edge</b> of the bracket.",
+   "text": "Lay the wires in their grooves on the bracket (both red wires in the + groove) and hold them down with a <b>long strip of painter's tape</b>: from the spring tab (over the copper tape) <b>all the way to the edge</b> of the bracket.",
    "parts": [
     "painter's tape"
    ],
@@ -53,7 +54,7 @@
   },
   {
    "title": "LED ring connector into its socket",
-   "text": "The LED ring already has a 3-pin JST cable soldered to it. Slide this <b>JST connector no. 2</b> into the other socket, on the side with the <b>[+] mark</b> (labelled LED). Again, the <b>red wire goes nearest the edge</b>.",
+   "text": "Slide the LED ring's <b>JST connector no. 2</b> into the other socket, on the side with the <b>[+] mark</b> (labelled LED). It now has only the <b>black and yellow</b> wires, plus a <b>1–2 mm red stub</b> where the red wire was cut off; the rest went to the + tab in step 2. Put the <b>red stub nearest the edge</b>.",
    "parts": [
     "JST connector no. 2 (on the LED ring)"
    ],
@@ -137,8 +138,8 @@
   ],
   [
    "LEDs dark but the ESP32 is on",
-   "LED connector (no. 2) the wrong way round",
-   "Step 7: red wire nearest the edge"
+   "LED ring red wire loose on the + tab, or LED connector (no. 2) the wrong way round",
+   "Step 2: both red wires soldered to the + tab; step 7: red stub nearest the edge"
   ],
   [
    "ESP32 doesn't power up",

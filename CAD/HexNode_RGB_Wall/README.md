@@ -2,7 +2,7 @@
 
 An interactive LED wall from Maker's Asylum, developed from the [DevCon8 2026 RGB Interactive Wall](https://github.com/MakersAsylumIndia/DevCon8_RGB_Wall). Each node is one ESP32, one 16-LED WS2812B ring and one touch input. Touching a node should send light ripples across the wall. The nodes talk to each other over ESP-NOW, so the wall only has to carry power.
 
-**This is version 03.** Nothing in v03 has been printed yet. It follows the reference model `v03_suggestion.FCStd`. v01 and v02 are archived in [`archive/`](archive/).
+**This is version 03.** Nothing in v03 has been printed yet. It follows the hand-made reference model `v03_suggestion.FCStd`. Older versions and files are archived in [`../archive/`](../archive/).
 
 - **The wall.** A magnetic whiteboard with an insulating face. Each row of nodes has two laser-cut acrylic strips, held on by 10 × 10 × 2 mm magnets in pockets, with 10 mm copper tape along each strip: **+5V on the narrow top strip, GND on the wide bottom strip.**
 - **The node.** A one-piece printed **bracket** sits over the two strips and is held to the board by four magnets. Two sprung copper-taped tabs press on the rails. A printed **carrier** holding the ESP32 and the LED ring is superglued on top.
@@ -17,13 +17,13 @@ An interactive LED wall from Maker's Asylum, developed from the [DevCon8 2026 RG
 | | |
 |---|---|
 | Whiteboard | Magnetic, with an insulating face (so the magnets and tape can't short through it) |
-| +5V strip | Acrylic, 14 × 1.8 × 570 mm, with magnet pockets every 38 mm and an 11.4 mm key tab on its top edge every 38 mm |
-| GND strip | Acrylic, 20 × 1.8 × 570 mm, with the same pockets and a pair of 5.4 mm key tabs (10 mm apart) on its bottom edge every 38 mm |
+| +5V strip | Acrylic, 14 × 1.8 mm, one piece per row (812 mm for the current 10 + 9 node rows), with magnet pockets every 38 mm and an 11.4 mm key tab on its top edge every 38 mm |
+| GND strip | Acrylic, 20 × 1.8 mm, the same length, with the same pockets and a pair of 5.4 mm key tabs (10 mm apart) on its bottom edge every 38 mm |
 | Gap between a row's strips | 13.6 mm (the bracket's tongue + 0.3 mm each side) |
 | Row pitch | 65.8 mm (node pitch 76 mm, hexagonal; alternate rows offset by 38 mm) |
 | Magnet pitch | 38 mm = half the node pitch, so every node sees the same magnet pattern under it |
 
-1. Laser-cut the strips from 1.8 mm acrylic ([`export/laser/`](export/laser/)). Check that a magnet is a tight push fit in the cut pocket; the kerf decides this, so change `AcrMagHole` if needed.
+1. Laser-cut the strips from 1.8 mm acrylic (`HexNode_v03_rails_nested_10+9_1.8mm.lbrn2` in [`export/laser/`](export/laser/)). Check that a magnet is a tight push fit in the cut pocket; the kerf decides this, so change `AcrMagHole` if needed.
 2. Cut a few **rail gauges** (`Rail_gauge_any_sheet.dxf`, any sheet). The gauge is a comb: lay two across the board, drop the strips into its slots, and the gaps between strips and the row pitch come out right. Its fingers are 10 mm wide, so they fit between the key tabs.
 3. Lay the strips on the board, push the magnets into the pockets, then run copper tape along the full row centred on each strip, over the magnets and across the joints between strips.
 4. Solder a red and a black wire to the left end of each row's tapes and take them to the 5V/5A SMPS. Loop the GND tapes of all rows together with wire as well (shown on the right in the render).
@@ -40,9 +40,9 @@ The magnets sit in the middle of each strip with at least 2 mm of acrylic round 
 
 - **Tongue.** Sits on the board between the two strips and holds four 10 × 10 × 2 mm magnets in a row (13 mm pitch).
   - `Bracket_v03_pocket`: the magnets press into 10.15 mm pockets that are open on the board side, with a dab of superglue. Each magnet touches the board, which gives the strongest hold. Each pocket has a 4 mm wide, 1 mm deep notch in its GND-side wall: wedge a small screwdriver in there to lever a magnet out.
-  - The embedded-magnet variant (magnets sealed in during the print, with a pause at Z 4.2) is archived in [`archive/v03_embed/`](archive/v03_embed/).
+  - The embedded-magnet variant (magnets sealed in during the print, with a pause at Z 4.2) is archived in [`../archive/HexNode_RGB_Wall_v03_embed/`](../archive/HexNode_RGB_Wall_v03_embed/).
 - **Lips.** The lips run down the outside of both strips. Together with the tongue they make a narrow channel and a wide one, which sets the polarity. The +5V lip has one 12 mm notch and the GND lip has two 6 mm notches 10 mm apart. These drop over the strips' key tabs: a second polarity key, and it fixes the node on the 38 mm grid.
-- **Contact tabs.** There are two, 14.5 × 10 × 1.2 mm (10 mm wide, to match the copper tape), cantilevered along the rail. They are shorter than before so that the base's tab windows stay clear of the JST pockets. The pad at the free end sits 1.2 mm below the tape surface, so a seated tab is bent up by **1.2 mm**: about 3.4 N of contact force, 1.0 % strain in PETG. The slot is 1.0 mm along the sides and 2.5 mm past the free end, for wrapping the copper tape round it. Each tab has a 1.8 × 0.7 mm groove along its top for the wire, running out to the bracket's edge. The base has the same groove underneath, so together they make a tunnel.
+- **Contact tabs.** There are two, 14.5 × 10 × 1.2 mm (10 mm wide, to match the copper tape), cantilevered along the rail. They are shorter than before so that the base's tab windows stay clear of the JST pockets. The pad at the free end sits 1.2 mm below the tape surface, so a seated tab is bent up by **1.2 mm**: about 3.4 N of contact force, 1.0 % strain in PETG. The slot is 1.0 mm along the sides and 2.5 mm past the free end, for wrapping the copper tape round it. Each tab has a 0.7 mm deep groove along its top for the wires, running out to the bracket's edge: 1.8 mm wide on GND (one black wire), **3.0 mm wide on +5V** (`CtGrooveWPlus`) for two red wires side by side, one to the ESP32 VIN and one to the LED ring's VCC, since the ring now runs on +5V rather than the ESP32's 3V3. The wider groove makes the +5V tab about 8 % less stiff. The base has the same grooves underneath, so together they make tunnels 1.4 mm high.
   1. Stick copper tape along the tab top, round the free end and over the pad.
   2. Lay the stripped wire in the groove.
   3. Put a second layer of tape over it.
@@ -89,10 +89,11 @@ The wires are cables from the **Cables workbench** (sargo-devel/Cables, installe
 
 | Plug | Pin | Colour | ESP32 | Goes to |
 |---|---|---|---|---|
-| PWR (bottom row) | 1 | red | VIN | +5V contact tab: round the USB end, in along the tab groove, ends on the top of the tab under the copper tape |
+| PWR (bottom row) | 1 | red | VIN | +5V contact tab: round the USB end, in along the tab groove (centre side), ends on the top of the tab under the copper tape |
 | PWR | 2 | black | GND | GND contact tab, the same way |
 | PWR | 3 | yellow | D13 | Touch washer: back over the base top beside the PWR pocket, up past the ESP32's side (inside the ring) to the washer |
-| LED (top row) | 1 | red | 3V3 | Ring VCC pad |
+| LED (top row) | 1 | (red cut off at the housing) | 3V3 | Not used: the ring runs on +5V. Its data line (D15, 3.3 V) drives the ring directly; tested without a level shifter |
+| (no plug) | | red | | Ring VCC pad to the +5V contact tab: down past the USB end, in along the +5V tab groove beside the PWR red (edge side), soldered to the tab with it |
 | LED | 2 | black | GND | Ring GND pad |
 | LED | 3 | yellow | D15 | Ring DIN pad |
 
@@ -128,19 +129,15 @@ Prices were checked on 15 Nov 2026. "Unverified" means the price came from a sea
 | Path | What |
 |---|---|
 | [`HexNode_RGB_Wall.FCStd`](HexNode_RGB_Wall.FCStd) | FreeCAD 1.1 model. `V03Params` (spreadsheet), `V03Parts`, `V03Demo` (two rows), `ExplodedNodeV03` |
-| [`v03_suggestion.FCStd`](v03_suggestion.FCStd) | The hand-made reference that v03 follows |
 | [`scripts/v03.py`](scripts/v03.py) | Builds everything: `v03.build(doc)`, `v03.checks(doc, p)`, `v03.export_v03(doc, "export")`. It uses `v02.py` for the ring clips and `wall.py` for helpers |
 | [`export/guide/`](export/guide/) | **Assembly guide** `HexNode_v03_assembly_guide.pdf` (and .html), 19 pages. Pictures: `scripts/render_guide_v03.py` (run in FreeCAD); layout + PDF: `scripts/make_guide_v03.py` |
 | [`export/print/`](export/print/) | `Bracket_v03_pocket.stl`, `Carrier_v03_A_base.stl`, `Carrier_v03_B_deck.stl`, in print orientation |
 | `export/print/HexNode_v03_2sets_PETG_P1S.gcode.3mf` | Bambu Studio project for a P1S, Generic PETG, 0.2 mm, 3 walls, 30 % gyroid, textured PEI, **4 plates**: plate 1 two full node sets (2 × bracket + base + deck); plate 2 two decks; plate 3 two bases; plate 4 four brackets. Not sliced: slice each plate in Bambu Studio before printing |
-| [`export/print/archive/`](export/print/archive/) | Older print files: the one-node plate `HexNode_v03_node_pocket_P1S` (54 min, 21.4 g), the PLA carrier-base plate, and copies of the STLs from 25 Nov 2026 |
-| `export/laser/*.lbrn2` | LightBurn projects made by `scripts/lightburn.py`: 4 +5V and 4 GND strips on one 1.8 mm sheet, and 2 rail gauges. Power and speed are placeholders |
 | [`export/step/`](export/step/) | The same parts as STEP |
-| [`export/laser/`](export/laser/) | `Plus_strip_1.8mm_x570.dxf`, `Gnd_strip_1.8mm_x570.dxf`, `Rail_gauge_any_sheet.dxf` |
-| `export/laser/HexNode_v03_proto_1.8mm.lbrn2` | One-node prototype on one 1.8 mm sheet: a 103 mm +5V strip and a 103 mm GND strip, each with two magnet pockets, its key tabs, an engraved label and an M3 terminal hole on the tape centre line 7 mm from the right end, plus two one-row rail gauges. Made from `Proto_*.dxf` by `v03.export_proto(doc, "export")` and `python3 scripts/lightburn.py --proto`. Start the copper tape 22 mm from the label end, so the label stays visible. |
-| `export/laser/HexNode_v03_rows_3+2_1.8mm.lbrn2` | Small wall on one 1.8 mm sheet, with separate strips for odd and even rows. Row 1 (odd, 3 nodes): a 280 mm +5V strip and a 280 mm GND strip with 6 magnet pockets each. Row 2 (even, 2 nodes): strips made the same 280 mm length by extending them to the right, with 6 pockets each. In a set, every strip ends where the longest row ends. With equal lengths, the odd and even strips come out identical, because pockets and key tabs repeat every 38 mm. Also two 2-row rail gauges. Even-row nodes sit half a node pitch (38 mm) along from odd-row nodes. Every strip starts at the same wall x, so all rows line up along their **left** (and right) ends: set them against a straight edge and space them with the rail gauges. Each end has a 3.2 mm hole (M3 screw + ring lug) on the tape centre line, 38 mm beyond the outermost node, with +5V or GND engraved beyond it. Run the copper tape over both holes. Made from `Row*_{odd,even}_*_strip_*.dxf` and `Rows2_rail_gauge.dxf` by `v03.export_rows(doc, "export", rows=(3, 2))` and `python3 scripts/lightburn.py --rows`. Preview: `export/renders/laser_rows_3+2_preview.png`. |
-| `export/laser/HexNode_v03_rails_nested_10+9_1.8mm.lbrn2` | **Wall rails, nested**: two rows (10 nodes and 9 nodes) on one 1.8 mm sheet, 812 × 77 mm. Each row's +5V strip (14 mm) sits on its GND strip (20 mm) so their straight inner edges are **one shared cut** (open line on its own layer). All four strips are 812 mm long, so the rows line up at both ends; odd and even strips come out identical. 20 magnet pockets per strip, **9.75 × 9.75 mm** at final size (tight on 10 mm magnets with the kerf calibrated), and a **3 mm** hole on the tape centre line at each end for looping the wires, with +5V or GND engraved beyond it. Turn kerf offset on for the inner-cut and outline layers; the shared edge is an open line and takes none. Space the rows with `Rows2_rail_gauge.dxf`. Made from `Rails_nested_10+9_1.8mm.dxf` by `v03.export_rails_nested(doc, "export", rows=(10, 9))` and `python3 scripts/lightburn.py --nested`. Preview: `export/renders/laser_rails_nested_10+9_preview.png`. |
+| `export/laser/HexNode_v03_rails_nested_10+9_1.8mm.lbrn2` | **Wall rails, nested**: two rows (10 nodes and 9 nodes) on one 1.8 mm sheet, 812 × 77 mm. Each row's +5V strip (14 mm) sits on its GND strip (20 mm) so their straight inner edges are **one shared cut** (open line on its own layer). All four strips are 812 mm long, so the rows line up at both ends; odd and even strips come out identical. 20 magnet pockets per strip, **9.75 × 9.75 mm** at final size (tight on 10 mm magnets with the kerf calibrated), and a **3 mm** hole on the tape centre line at each end for looping the wires, with +5V or GND engraved beyond it. Turn kerf offset on for the inner-cut and outline layers; the shared edge is an open line and takes none. Space the rows with the rail gauges (`HexNode_v03_rail_gauge.lbrn2`). Made from `Rails_nested_10+9_1.8mm.dxf` by `v03.export_rails_nested(doc, "export", rows=(10, 9))` and `python3 scripts/lightburn.py --nested`. Preview: `export/renders/laser_rails_nested_10+9_preview.png`. |
+| `export/laser/HexNode_v03_rail_gauge.lbrn2` | Two 2-row rail gauges (`Rail_gauge_any_sheet.dxf`), any sheet: they set the gap between a row's strips and the row pitch |
 | [`export/renders/`](export/renders/) | Pictures used here |
+| [`../archive/`](../archive/) | Everything older: `Hex_Node_01`, `Hex_Node_02` (first holders), `HexNode_RGB_Wall_v01`, `_v02`, `_v03_embed`, and `HexNode_RGB_Wall_v03_early` (`v03_suggestion.FCStd`, the 570 mm strips, one-node prototype and 3+2 row laser files, the one-node and PLA print plates, old STL copies) |
 
 ## Changing the design
 
@@ -171,9 +168,9 @@ Edit `V03Params` in the FreeCAD file, then run `v03.build(doc)` and `v03.export_
 
 ## Version history
 
-- **v01** (17 Nov 2026), archived in [`archive/v01/`](archive/v01/): French cleat rail strips, a node back with copper-tape or pogo pin contacts, and the original holder extended with posts and snap arms. Test prints showed that the holder's snap arms broke and that its posts blocked the JST plugs.
-- **v03 embedded-magnet bracket** (archived 21 Nov 2026) in [`archive/v03_embed/`](archive/v03_embed/): the magnets were sealed in during the print behind a 0.5 mm skin, with a pause at Z 4.2. Dropped in favour of the pocket bracket.
-- **v02** (17–18 Nov 2026), archived in [`archive/v02/`](archive/v02/), with everything in `HexNode_RGB_Wall_v02_bundle.zip`. These were test parts and had not been printed: wire catches on the rail, a bayonet twist-lock between the node back and a new carrier, the ESP32 held by its header strips, the ring held at its edges by four sprung clips, an optional clear acrylic touch cover, and acrylic options for the carrier and rail.
+- **v01** (17 Nov 2026), archived in [`../archive/HexNode_RGB_Wall_v01/`](../archive/HexNode_RGB_Wall_v01/): French cleat rail strips, a node back with copper-tape or pogo pin contacts, and the original holder extended with posts and snap arms. Test prints showed that the holder's snap arms broke and that its posts blocked the JST plugs.
+- **v03 embedded-magnet bracket** (archived 21 Nov 2026) in [`../archive/HexNode_RGB_Wall_v03_embed/`](../archive/HexNode_RGB_Wall_v03_embed/): the magnets were sealed in during the print behind a 0.5 mm skin, with a pause at Z 4.2. Dropped in favour of the pocket bracket.
+- **v02** (17–18 Nov 2026), archived in [`../archive/HexNode_RGB_Wall_v02/`](../archive/HexNode_RGB_Wall_v02/), with everything in `HexNode_RGB_Wall_v02_bundle.zip`. These were test parts and had not been printed: wire catches on the rail, a bayonet twist-lock between the node back and a new carrier, the ESP32 held by its header strips, the ring held at its edges by four sprung clips, an optional clear acrylic touch cover, and acrylic options for the carrier and rail.
 - **v03** (18 Nov 2026), current: magnetic whiteboard, acrylic rails with copper tape and magnets, and polarity keyed by the strip widths. The node is a magnetic one-piece bracket with sprung tape tabs, plus a glued-on carrier that reuses v02's header slots and ring clips.
 
 ## License

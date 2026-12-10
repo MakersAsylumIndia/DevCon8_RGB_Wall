@@ -1,3 +1,6 @@
+# ARCHIVED (Dec 2026): kept for reference only. Running it would delete the current print plates.
+echo "Archived script: not meant to be run." >&2; exit 1
+
 python3 scripts/lightburn.py && python3 scripts/lightburn.py --proto && cd export/print && SL=/home/anool/Documents/AI/FreeCAD_AI/SnapBox/scripts/slice_bambu.py && rm -f HexNode_v03_*gcode* && python3 $SL --out HexNode_v03_node_pocket_P1S --filament "Bambu PETG" Bracket_v03_pocket.stl Carrier_v03_A_base.stl Carrier_v03_B_deck.stl 2>&1 | grep -E '"time|filament_g|md5|warnings' && python3 $SL --out HexNode_v03_bracket_embed_P1S --filament "Bambu PETG" Bracket_v03_embed.stl 2>&1 | grep -E '"time|filament_g|md5|warnings' && python3 - <<'EOF'
 import zipfile, hashlib, os
 name="HexNode_v03_bracket_embed_P1S"

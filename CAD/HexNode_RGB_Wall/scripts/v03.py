@@ -10,7 +10,7 @@ Wall
 
 Node
   Bracket   one printed part. A tongue between the two strips carries four 10x10x2 magnets (pocket
-            variant; the embedded variant is archived in archive/v03_embed/), lips outside the strips key the widths, and two sprung tabs carry
+            variant; the embedded variant is archived in CAD/archive/HexNode_RGB_Wall_v03_embed/), lips outside the strips key the widths, and two sprung tabs carry
             copper tape (wire sandwiched between two layers) onto the rails.
   Carrier   one printed part, superglued on top of the bracket and located by two short pieces of
             1.75 mm filament (dowels). Holds the ESP32 by its header strips (press fit) and the
@@ -131,6 +131,7 @@ V03_INPUTS = [
     ("FoamT", "3", "Laser-cut foam disc between the ESP32 shield and the washer (diameter = WasherOD)"),
     ("LabelH", "3.2", "Raised PWR / LED letter (cap) height on the base top, beside the JST pockets"),
     ("LabelD", "0.6", "Raised (embossed) text height above the base top"),
+    ("CtGrooveWPlus", "3.0", "+5V tab wire groove/tunnel width (bracket top + base underside): two red wires side by side, one to the ESP32 VIN, one to the LED ring VCC (ring on +5V)"),
 ]
 
 SLOT_LEN, SLOT_OFF_X = 38.1, -1.96            # ESP32 header strips (15 pins), from the PCB centre
@@ -201,6 +202,11 @@ def ring_p(p):
 def tabs(p):
     """(y centre, name) of the two contact tabs."""
     return [(p["PlusYc"], "plus"), (p["GndYc"], "gnd")]
+
+
+def groove_w(p, name):
+    """Wire groove width on a tab line: +5V carries two red wires (ESP32 VIN and LED ring VCC), GND one."""
+    return p["CtGrooveWPlus"] if name == "plus" else p["CtGrooveW"]
 
 
 def rivets(p):
@@ -531,14 +537,15 @@ def bracket(p, variant="pocket"):
     xr = p["CtRootX"]
     xf = xr - L
     zpad = p["TapeTop"] - p["CtPreload"]
-    for yc_t, _ in tabs(p):
+    for yc_t, name in tabs(p):
         s = s.cut(_box(xf - p["CtEndGap"], xr, yc_t - W / 2 - g, yc_t + W / 2 + g, z0 - 1, zt + 1))
         tab = _box(xf, xr + 0.01, yc_t - W / 2, yc_t + W / 2, zt - T, zt)
         r = 1.6
         pad = _prism_xz([(xf, zt - T + 0.01), (xf + p["CtPadL"], zt - T + 0.01), (xf + p["CtPadL"] - r, zpad), (xf + r, zpad)],
                         yc_t - W / 2, yc_t + W / 2)
         s = s.fuse([tab, pad])
-        s = s.cut(_box(xf + 2, H + 1, yc_t - p["CtGrooveW"] / 2, yc_t + p["CtGrooveW"] / 2, zt - p["CtGrooveD"], zt + 1))
+        gw = groove_w(p, name)
+        s = s.cut(_box(xf + 2, H + 1, yc_t - gw / 2, yc_t + gw / 2, zt - p["CtGrooveD"], zt + 1))
     # polarity notches in the lips: one wide on +5V, two narrow on GND
     plus_x, gnd_x = key_xs(p)
     for xs, w, y0, y1 in ((plus_x, p["KeyPlusW"], yt - p["LipT"] - 0.01, yt + 1), (gnd_x, p["KeyGndW"], -yt - 1, -yt + p["LipT"] + 0.01)):
@@ -716,8 +723,9 @@ def carrier_base(p):
         s = s.cut(_box(cx0, cx1, y0, y1, zt - p["ChanD"], zt + 0.01))
     s = s.cut(rec)
     # underside wire channels on the tab lines, matching the bracket's grooves
-    for yc_t, _ in tabs(p):
-        s = s.cut(_box(-H - 1, H + 1, yc_t - p["CtGrooveW"] / 2, yc_t + p["CtGrooveW"] / 2, zb - 1, zb + p["CtGrooveD"]))
+    for yc_t, name in tabs(p):
+        gw = groove_w(p, name)
+        s = s.cut(_box(-H - 1, H + 1, yc_t - gw / 2, yc_t + gw / 2, zb - 1, zb + p["CtGrooveD"]))
     for x, y in rivets(p):
         s = s.cut(rivet_hole(p, x, y, zb, zt, p["RivetCh"], 0))
     for (yc_t, _), k in zip(tabs(p), "+-"):
@@ -876,7 +884,9 @@ def wire_routes(doc, p):
     """The six JST pigtail wires as routed: [(name, colour, polyline points)].
     PWR housing (VIN GND D13): red and black out to the +5V and GND contact tabs (in the tab groove,
     ending on the top of the tab), yellow up the side of the ESP32 to the touch washer.
-    LED housing (3V3 GND D15): red, black, yellow up to the ring's VCC, GND and DIN pads.
+    LED housing (- GND D15): black and yellow up to the ring's GND and DIN pads; the red wire is cut off at pin 1.
+    LED ring VCC runs on +5V: its red wire goes from the VCC pad down past the USB end and into the
+    +5V tab groove beside the PWR red (the groove is CtGrooveWPlus wide, one wire each side).
     Wires leave each housing straight down, run in the floor recess and the channel to the USB-end edge."""
     r = p["WireD"] / 2
     zf = p["CarTop"] - p["ChanD"] + r                     # lying on the channel floor
@@ -891,15 +901,19 @@ def wire_routes(doc, p):
         step = 1.4 if y0 < 0 else -1.4                    # pin 1 takes the lane nearest the pocket
         lanes = [cm - step, cm, cm + step]
         for k, (col, xp) in enumerate(zip(("red", "black", "yellow"), (x0 + 2.5, x0, x0 - 2.5))):
+            if role == "LED" and col == "red":
+                continue                                  # ring VCC is on +5V now: routed from the tab below
             yl = lanes[k]
             pts = [(xp, y0, zs), (xp, y0, zf), (xp, yl, zf), (xe, yl, zf)]
             out.append((f"{role}_{k + 1}_{col}", col, pts))
     pts = {n: q for n, _, q in out}
     tabs_y = dict((n, yc) for yc, n in tabs(p))
     xt = p["CtRootX"] - p["CtTabL"] + 2.6                 # wire end on the tab top, by the pad
-    # PWR red (VIN) -> +5V tab: over the other wires, round to the tab line, in along the groove
+    dr = (p["CtGrooveWPlus"] - p["WireD"]) / 2 - 0.15      # two reds side by side in the +5V groove
+    yr_pwr, yr_led = tabs_y["plus"] - dr, tabs_y["plus"] + dr
+    # PWR red (VIN) -> +5V tab: over the other wires, round to the tab line, in along the groove (centre side)
     q = pts["PWR_1_red"]; yl = q[-1][1]; xr = xe + 0.9
-    q += [(xr, yl, zf), (xr, yl, zf + 2.0), (xr, tabs_y["plus"], zf + 2.0), (xr, tabs_y["plus"], zg), (xt, tabs_y["plus"], zg)]
+    q += [(xr, yl, zf), (xr, yl, zf + 2.0), (xr, yr_pwr, zf + 2.0), (xr, yr_pwr, zg), (xt, yr_pwr, zg)]
     # PWR black (GND) -> GND tab
     q = pts["PWR_2_black"]; yl = q[-1][1]; xb = xe + 2.2
     q += [(xb, yl, zf), (xb, tabs_y["gnd"], zf), (xb, tabs_y["gnd"], zg), (xt, tabs_y["gnd"], zg)]
@@ -924,10 +938,28 @@ def wire_routes(doc, p):
     gx, gy, gz = under("GND")
     q = pts["LED_2_black"]; yl = q[-1][1]
     q += [(xs, yl, zf), (xs, yl, zf + 2.4), (gx, gy, zf + 2.4), (gx, gy, gz)]
+    # LED red (ring VCC) -> +5V tab: from the tab along the groove (edge side), out past the PWR red and
+    # the LED black risers, up, then in under the ring to the VCC pad
     cx, cy, cz = under("VCC")
-    q = pts["LED_1_red"]; yl = q[-1][1]; xo = cx + 1.1
-    q += [(xs, yl, zf), (xs, yl, zf + 4.4), (xo, yl, zf + 4.4), (xo, cy, zf + 4.4), (cx, cy, zf + 4.4), (cx, cy, cz)]
+    xo, xl = cx + 1.1, xe + 3.6
+    q = [(xt, yr_led, zg), (xl, yr_led, zg), (xl, yr_led, zf + 4.4), (xo, yr_led, zf + 4.4), (xo, cy, zf + 4.4),
+         (cx, cy, zf + 4.4), (cx, cy, cz)]
+    out.append(("LED_1_red", "red", q))
     return out
+
+
+LED_STUB = 1.5       # red wire left on the LED plug after cutting it off at the housing (visible length)
+
+
+def led_red_stub(p):
+    """The LED plug's red wire, cut off at the housing: a short stub below pin 1 (insulation, copper core at the cut)."""
+    (x0, y0) = JST[1]
+    xp, zs = x0 + 2.5, p["Zpcb"] - p["JstH"]            # pin 1, at the contact crimp inside the housing
+    zb = min(s.BoundBox.ZMin for s in jst_env(p) if s.BoundBox.Center.y > 0)   # housing bottom
+    zc = zb - LED_STUB
+    ins = Part.makeCylinder(p["WireD"] / 2, zs - zc, V(xp, y0, zc))
+    core = Part.makeCylinder(math.sqrt(0.13 / math.pi), 0.05, V(xp, y0, zc - 0.05))
+    return ins, core
 
 
 def wiring(doc, p):
@@ -1023,6 +1055,9 @@ def make_wiring(doc, p):
             _cable(doc, ac, n, c, pts, p, g)
         else:
             _color(_feature(doc, f"Wire_{n}", Part.makeCompound(_wire(pts, p["WireD"] / 2)), g, f"Wire_{n}"), WIRE_COLORS[c])
+    ins, core = led_red_stub(p)
+    _color(_feature(doc, "LedRedStub", ins, g, "LED_plug_red_stub_cut"), WIRE_COLORS["red"])
+    _color(_feature(doc, "LedRedStubCu", core, g, "LED_plug_red_stub_copper"), CU)
     foam, washer, _, _ = touch_parts(doc, p)
     _color(_feature(doc, "TouchFoam", foam, g, "Touch_foam_3mm"), (0.25, 0.45, 0.85))
     _color(_feature(doc, "TouchWasher", washer, g, "Touch_washer_25x10"), (0.78, 0.78, 0.80))
@@ -1256,9 +1291,7 @@ def export_v03(doc, outdir):
                     "watertight": m.isSolid()}
     xy = lambda v: (v.x, v.y)
     T = p["RailT"]
-    for which, n in (("plus", "Plus"), ("gnd", "Gnd")):
-        s = strip_2d(p, which)
-        paths.append(v02._dxf(os.path.join(ldir, f"{n}_strip_{T}mm_x{int(p['StripLen'])}.dxf"), v02._loops(s, V(0, 0, 1), T / 2, xy)))
+    # wall rails: export_rails_nested(); the old 570 mm strips (strip_2d) are archived
     g = rail_gauge(p)
     paths.append(v02._dxf(os.path.join(ldir, "Rail_gauge_any_sheet.dxf"), v02._loops(g, V(0, 0, 1), 1, xy)))
     return paths, info
