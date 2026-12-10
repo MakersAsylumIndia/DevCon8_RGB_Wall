@@ -43,13 +43,13 @@
 */
 
 #include <Arduino.h>
+#include <esp32-hal-touch-ng.h>
 #include <WiFi.h>
 #include <esp_now.h>
 #include <esp_wifi.h>
 #include <Preferences.h>
 #include <Adafruit_NeoPixel.h>
 #include <math.h>
-#include <esp_arduino_version.h>
 #include <esp_idf_version.h>
 #include <string.h>
 #include "soc/soc.h"
